@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sara AI Lab | 个人知识库</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Import Map: 解决 ESM 模块说明符解析问题 -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom": "https://esm.sh/react-dom@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime"
+      }
+    }
+    </script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .article-card:hover .article-image { transform: scale(1.05); }
+        .purple-gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, #A855F7, #FDE047);
+            padding: 1px;
+        }
+    </style>
+</head>
+<body class="bg-[#FDFDFD] text-gray-900">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module" data-presets="react">
+        import React, { useState, useEffect } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { 
+            Sparkles, 
+            ArrowUpRight, 
+            ArrowDown, 
+            BookOpen, 
+            ChevronRight
+        } from 'https://esm.sh/lucide-react@0.424.0?external=react';
+        import { motion, AnimatePresence } from 'https://esm.sh/framer-motion@11.3.21?external=react,react-dom';
+
+        // --- 1. 数据管理 (CONFIG) ---
+        const ARTICLES = [
+            {
+                id: 1,
+                date: "2024.05.20",
+                title: "ChatGPT 实战指南：从入门到精通的 Prompt 技巧",
+                desc: "掌握核心提示词工程思维，学会如何精准引导 AI 输出高质量内容，避开逻辑陷阱。",
+                imgUrl: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 2,
+                date: "2024.05.18",
+                title: "Midjourney V6 艺术创作：写实风格深度解析",
+                desc: "探索 MJ V6 模型在光影处理上的巨大飞跃，分享 2024 最受欢迎的艺术风格咒语。",
+                imgUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 3,
+                date: "2024.05.15",
+                title: "RAG 知识库构建实操：解决 LLM 幻觉方案",
+                desc: "深入浅出讲解检索增强生成技术，如何低成本搭建私有知识库，让 AI 读懂行业文档。",
+                imgUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 4,
+                date: "2024.05.12",
+                title: "Coze 智能体开发实战：企业级工作流打造",
+                desc: "利用字节跳动 Coze 平台搭建具备多步推理能力的机器人，大幅提升团队生产力。",
+                imgUrl: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 5,
+                date: "2024.05.10",
+                title: "Suno AI 音乐创作入门：制作专业级单曲",
+                desc: "从歌词生成到曲风融合，手把手教你利用 AI 创作工具实现音乐梦，涵盖热门风格指令。",
+                imgUrl: "https://images.unsplash.com/photo-1514525253344-ad190772f4e0?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 6,
+                date: "2024.05.08",
+                title: "AI 视频生成：从 Runway 到 Pika 的创意碰撞",
+                desc: "揭秘当下最火热的 AI 视频创作工具组合，分享从静态图到 4K 视频的无缝转换技巧。",
+                imgUrl: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 7,
+                date: "2024.05.05",
+                title: "Luma AI Dream Machine：写实动态视频进阶",
+                desc: "深度评测 Luma 最新发布的视频模型，解析如何通过首尾帧控制实现完美的镜头转场。",
+                imgUrl: "https://images.unsplash.com/photo-1633412802994-5c058f151b66?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            },
+            {
+                id: 8,
+                date: "2024.05.01",
+                title: "AI 绘画提示词进阶：材质与光影的极致表达",
+                desc: "如何通过细致的材质描述和丁达尔效应等光影术语，提升 Midjourney 生成图的质感。",
+                imgUrl: "https://images.unsplash.com/photo-1676299000036-96f63069cb6b?q=80&w=800",
+                link: "https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854"
+            }
+        ];
+
+        const TOOLS_CONFIG = {
+            tools: [
+                { name: 'ChatGPT', desc: 'AI 智能大模型', url: 'https://chatgpt.com' },
+                { name: 'Gemini', desc: 'Google 旗舰模型', url: 'https://gemini.google.com' },
+                { name: 'Suno', desc: '音乐创作神器', url: 'https://suno.com' },
+                { name: 'Claude', desc: '最强长文本理解', url: 'https://claude.ai' },
+                { name: 'Midjourney', desc: '顶尖 AI 绘画', url: 'https://www.midjourney.com' },
+                { name: 'Runway', desc: '下一代视频制作', url: 'https://runwayml.com' },
+                { name: 'DeepSeek', desc: '国产高性能模型', url: 'https://deepseek.com' },
+                { name: 'Kimi', desc: '超长文档助手', url: 'https://kimi.moonshot.cn' },
+                { name: 'Flux', desc: '写实派绘画黑马', url: 'https://flux.ai' },
+                { name: 'Luma AI', desc: '电影感视频生成', url: 'https://lumalabs.ai' }
+            ]
+        };
+
+        // --- 子组件 ---
+
+        const AnnouncementBar = () => (
+            <div onClick={() => window.open('https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854', '_blank')}
+                 className="w-full h-10 cursor-pointer bg-gradient-to-r from-[#A855F7] to-[#FDE047] flex items-center justify-center transition-opacity hover:opacity-90 select-none sticky top-0 z-[60]">
+                <span className="text-black text-xs md:text-sm font-bold tracking-wide">Sara的ai知识库→</span>
+            </div>
+        );
+
+        const NavigationBar = () => (
+            <nav className="w-full bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-10 z-50">
+                <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                    <div className="flex items-center gap-2 cursor-pointer group" onClick={() => window.scrollTo({top:0, behavior:'smooth'})}>
+                        <div className="bg-purple-100 p-1.5 rounded-lg group-hover:bg-purple-200 transition-colors">
+                            <Sparkles className="w-5 h-5 text-purple-600" />
+                        </div>
+                        <span className="font-bold text-lg tracking-tight">Sara AI Lab</span>
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                        {['首页', 'AI智能体', 'AI提示词', '知识库对话'].map(label => (
+                            <a key={label} href="#" onClick={(e) => { e.preventDefault(); window.open('https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854', '_blank'); }}
+                               className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-purple-600 rounded-full transition-all hover:bg-purple-50 whitespace-nowrap">
+                                {label}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </nav>
+        );
+
+        const Hero = () => (
+            <section className="max-w-7xl mx-auto px-4 py-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="relative group cursor-pointer overflow-hidden rounded-[24px] aspect-[4/3] bg-gray-100 shadow-sm" onClick={() => window.open('https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854', '_blank')}>
+                        <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                        <div className="absolute bottom-0 left-0 p-8 w-full">
+                            <span className="px-3 py-1 text-[10px] font-bold text-white bg-purple-600 rounded-full mb-3 inline-block uppercase tracking-widest">Core Concept</span>
+                            <h2 className="text-3xl font-bold text-white mb-2 leading-tight">AI 智能体协作网络</h2>
+                            <p className="text-gray-300 text-sm max-w-lg line-clamp-2">探索下一代自主智能体架构，重新定义人机协作的边界与可能性。</p>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 grid-rows-2 gap-4">
+                        {[
+                            { id: 2, title: "高级提示词库", cat: "Prompting", img: "https://images.unsplash.com/photo-1676299000036-96f63069cb6b?q=80&w=600" },
+                            { id: 3, title: "RAG 知识库", cat: "Retrival", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600" },
+                            { id: 4, title: "多模态视觉", cat: "Vision", img: "https://images.unsplash.com/photo-1633412802994-5c058f151b66?q=80&w=600" },
+                            { id: 5, title: "自动化流", cat: "Flow", img: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=600" }
+                        ].map(item => (
+                            <div key={item.id} className="relative group cursor-pointer overflow-hidden rounded-[20px] shadow-sm bg-gray-100" onClick={() => window.open('https://www.notion.so/AI-133bab5107ca8054859bdaceca02e854', '_blank')}>
+                                <img src={item.img} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-colors" />
+                                <div className="absolute bottom-0 p-4">
+                                    <p className="text-[10px] text-purple-300 uppercase font-bold mb-1 tracking-wider">{item.cat}</p>
+                                    <h3 className="text-sm font-bold text-white leading-tight">{item.title}</h3>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const AITools = () => (
+            <section className="bg-gray-50/50 py-20 border-y border-gray-100/60">
+                <div className="max-w-7xl mx-auto px-4 text-center">
+                    <div className="mb-12">
+                         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">好用的AI产品</h2>
+                         <p className="text-gray-400 font-medium text-sm">超级好用的 ai 工具推荐</p>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-y-12 gap-x-8">
+                        {TOOLS_CONFIG.tools.map(tool => (
+                            <a key={tool.name} href={tool.url} target="_blank" className="flex flex-col items-center group">
+                                <div className="w-14 h-14 mb-4 flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1">
+                                    <img src={`https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${tool.url}&size=128`}
+                                         className="w-full h-full object-contain mix-blend-multiply opacity-80 group-hover:opacity-100" 
+                                         alt={tool.name} />
+                                </div>
+                                <div className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[13px] font-bold text-gray-800 group-hover:text-purple-600 transition-colors tracking-tight">{tool.name}</span>
+                                    <span className="text-[10px] sm:text-[11px] text-gray-400 font-medium group-hover:text-gray-500 transition-colors max-w-[120px] line-clamp-1">{tool.desc}</span>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ArticleSelection = () => {
+            const [showAll, setShowAll] = useState(false);
+            const displayedArticles = showAll ? ARTICLES : ARTICLES.slice(0, 6);
+
+            return (
+                <section className="max-w-7xl mx-auto px-4 py-20">
+                    <div className="flex items-center gap-3 mb-10">
+                        <div className="p-2 bg-[#F9F8FF] rounded-xl border border-purple-50">
+                            < BookOpen className="w-7 h-7 text-purple-600" />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">知识库精选</h2>
+                            <p className="text-sm text-gray-400 mt-1">精选 AI 领域的深度见解与实战技巧</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <AnimatePresence mode="popLayout">
+                            {displayedArticles.map((article, idx) => (
+                                <motion.div
+                                    key={article.id}
+                                    layout
+                                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
+                                    transition={{ duration: 0.4, delay: showAll && idx >= 6 ? (idx - 6) * 0.05 : 0 }}
+                                    whileHover={{ y: -5 }}
+                                    onClick={() => window.open(article.link, '_blank')}
+                                    className="article-card flex flex-col sm:flex-row p-3 rounded-[28px] bg-white border border-[#F3F4F6] shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] hover:shadow-[0_15px_30px_-10px_rgba(168,85,247,0.12)] transition-all duration-300 cursor-pointer group"
+                                >
+                                    {/* Left: Image Container (Rectangle 16:9) */}
+                                    <div className="w-full sm:w-[42%] aspect-video rounded-[22px] overflow-hidden purple-gradient-border flex-shrink-0">
+                                        <div className="w-full h-full rounded-[21px] overflow-hidden bg-gray-50">
+                                            <img 
+                                                src={article.imgUrl} 
+                                                alt={article.title} 
+                                                className="article-image w-full h-full object-cover transition-transform duration-700 ease-out"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Right: Content Area */}
+                                    <div className="flex flex-col justify-center px-5 py-4 sm:py-2 flex-grow min-w-0">
+                                        <span className="text-[11px] font-bold text-gray-400 mb-1.5">{article.date}</span>
+                                        <h3 className="text-base sm:text-lg font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-purple-600 transition-colors">
+                                            {article.title}
+                                        </h3>
+                                        <p className="text-sm text-gray-500 mt-2 line-clamp-2 leading-relaxed">
+                                            {article.desc}
+                                        </p>
+                                        <div className="flex items-center gap-1 text-[11px] font-bold text-purple-600 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            查看全文 <ArrowUpRight className="w-3 h-3" />
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Show More Button */}
+                    {!showAll && ARTICLES.length > 6 && (
+                        <div className="flex justify-center mt-12">
+                            <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                onClick={() => setShowAll(true)}
+                                className="px-8 py-3 rounded-full border border-purple-200 text-purple-600 font-bold text-sm bg-white hover:bg-purple-50 transition-colors shadow-sm flex items-center gap-2"
+                            >
+                                查看更多 <ArrowDown className="w-4 h-4" />
+                            </motion.button>
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
+        const App = () => (
+            <div className="min-h-screen flex flex-col selection:bg-purple-100 selection:text-purple-900">
+                <AnnouncementBar />
+                <NavigationBar />
+                <main className="flex-grow">
+                    <Hero />
+                    <AITools />
+                    <ArticleSelection />
+                </main>
+                <footer className="py-12 text-center border-t border-gray-100 bg-gray-50/30">
+                    <div className="flex items-center justify-center gap-2 mb-4">
+                        <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <Sparkles className="w-4 h-4 text-purple-600" />
+                        </div>
+                        <span className="font-bold text-sm tracking-tight">Sara AI Lab</span>
+                    </div>
+                    <p className="text-gray-400 text-[10px] tracking-widest uppercase font-bold">
+                        © {new Date().getFullYear()} Designed for Efficiency & Aesthetics.
+                    </p>
+                </footer>
+            </div>
+        );
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
